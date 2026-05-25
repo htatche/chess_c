@@ -4,54 +4,72 @@
 const int BOARD_COLUMNS = 8;
 const int BOARD_ROWS = 8;
 
+const int SQUARE_WIDTH = 12;
+const int SQUARE_HEIGHT = 6;
+const int SQUARE_BORDERS = 2;
+const int SQUARE_HEIGHT_WITH_BORDERS = SQUARE_HEIGHT + SQUARE_BORDERS;
+const int SQUARE_WIDTH_WITH_BORDERS = SQUARE_WIDTH + SQUARE_BORDERS;
+
+void print_square_row(int square_row) {
+    if (square_row == 0 || square_row == SQUARE_HEIGHT_WITH_BORDERS - 1) {
+        // top/bottomn line of the square
+        printf("+");
+        for (int j = 0; j < SQUARE_WIDTH; j++) {
+            printf("-");
+        }
+        printf("+");
+    } else {
+        // every other row of the square
+        printf("|");
+
+        for (int j = 0; j < SQUARE_WIDTH; j++) {
+            printf(" ");
+        }
+        printf("|");
+    }
+}
+
+void position_cursor(int column, int square_row) {
+    int first_board_column = column == 0;
+    int last_board_column = column == BOARD_COLUMNS - 1;
+    int last_row_before_botom_border = square_row == SQUARE_HEIGHT + 1;
+
+    /* Position at the right row */
+
+    if (first_board_column && !last_row_before_botom_border) {
+        printf("\n");
+
+        return;
+    }
+
+    if (last_board_column && last_row_before_botom_border) {
+        // do not print top and bottom border (avoid double border)
+        printf("\n\033[%dA", 1);  // move cursor one line up
+
+        return;
+    }
+
+    printf("\n");
+
+    if (last_row_before_botom_border) {
+        printf("\033[%dA", square_row + 1);
+    }
+
+    /* Position at the right col */
+
+    // substr to avoid double-border left/right
+    // TODO Fix issue
+    int col_start_of_next_square = (column) * (SQUARE_WIDTH_WITH_BORDERS - 1);
+    printf("\033[%dC", col_start_of_next_square); 
+}
+
 void print_square(int row, int column) {
-    int square_width = 12;
-    int square_height = 6;
+    for (int square_row = 0; square_row < SQUARE_HEIGHT_WITH_BORDERS;
+         square_row++) {
+        print_square_row(square_row);
+        position_cursor(column, square_row);
 
-    // Rest of body
-    int borders = 2;
-    for (int i = 0; i < square_height + borders; i++) {
-        if (i == 0 || i == (square_height + borders) - 1) {
-            // top/bottomn line
-            printf("+");
-            for (int j = 0; j < square_width; j++) {
-                printf("-");
-            }
-            printf("+");
-        } else {
-            printf("|");
-
-            for (int j = 0; j < square_width; j++) {
-                printf(" ");
-            }
-            printf("|");
-        }
-
-        if (column == 0 && i != (square_height + borders) - 1) {
-            // first column and not the last line of the square
-            // OR any other column
-            printf("\n");
-        } else if (column == BOARD_COLUMNS - 1 &&
-                   i == (square_height + borders) - 1) {
-            // last column of the row and last line of the square
-            printf("\n");
-            printf("\033[%dA", 1); // avoid double border top/bottom
-
-        } else {
-            if (column == 0) { // avoid multiplying by 0, FIX
-                column = 1;
-            }
-
-            int col = (square_width + borders) * column;
-
-            printf("\n");
-            if (i + 1 == square_height + borders) {
-                printf("\033[%dA", i + 1);
-            }
-            printf("\033[%dC", col - (1 * column));  // substr to avoid double-border left/right
-        }
-
-        usleep(100000);
+        // usleep(100000);
     }
 }
 
