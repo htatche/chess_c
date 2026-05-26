@@ -34,7 +34,7 @@ void position_cursor(int column, int square_row) {
     int last_board_column = column == BOARD_COLUMNS - 1;
     int last_row_before_botom_border = square_row == SQUARE_HEIGHT + 1;
 
-    /* Position at the right row */
+    /* Position vertically */
 
     if (first_board_column && !last_row_before_botom_border) {
         printf("\n");
@@ -55,12 +55,15 @@ void position_cursor(int column, int square_row) {
         printf("\033[%dA", square_row + 1);
     }
 
-    /* Position at the right col */
+    /* Position horizontally */
 
-    // substr to avoid double-border left/right
-    // TODO Fix issue
-    int col_start_of_next_square = (column) * (SQUARE_WIDTH_WITH_BORDERS - 1);
-    printf("\033[%dC", col_start_of_next_square); 
+    if (last_row_before_botom_border) {
+        // next square position
+        column++;
+    }
+
+    int horizontal_position = (column) * (SQUARE_WIDTH_WITH_BORDERS - 1);
+    printf("\033[%dC", horizontal_position);
 }
 
 void print_square(int row, int column) {
